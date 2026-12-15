@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLACKWATCH // ДОСЬЕ: МАРКУС «ХАУНД» ВЭНС</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-whot">
+
+  <!-- ФОНОВЫЙ ВИДЕО-ПОТОК AC-130 GUNSHIP FLIR -->
+  <div class="ac130-viewport" aria-hidden="true">
+    <div class="ac130-camera-pan">
+      <img src="assets/manhattan-flir.jpg" alt="" class="ac130-feed" />
+    </div>
+    <div class="ac130-vignette"></div>
+    <div class="ac130-scanlines"></div>
+
+    <!-- HUD ПРИЦЕЛА AC-130 -->
+    <div class="ac130-hud">
+      <div class="hud-top-left">
+        <div>02OCT08 <span id="hud-clock">03:14:22</span> UTC-4</div>
+        <div>SENSOR: FLIR // <span id="hud-polarity">WHOT</span></div>
+        <div>SECTOR: MANHATTAN Q-ZONE</div>
+      </div>
+
+      <div class="hud-top-center">
+        <span class="hud-badge">BLACKWATCH // O.G. «GRIFFIN»</span>
+        <span class="hud-alert">INFECTED: 68.4% [DAY 10]</span>
+      </div>
+
+      <div class="hud-top-right">
+        <div>N 40° 45.498'</div>
+        <div>W 073° 59.042'</div>
+        <div>ALT <span id="hud-alt">12,540</span> FT</div>
+      </div>
+
+      <!-- Центральное перекрестие AC-130 -->
+      <div class="hud-reticle">
+        <span class="bracket tl"></span>
+        <span class="bracket tr"></span>
+        <span class="bracket bl"></span>
+        <span class="bracket br"></span>
+        <div class="crosshair-h"></div>
+        <div class="crosshair-v"></div>
+      </div>
+
+      <div class="hud-bottom-left">
+        <div>ACFT: SPECTRE-21</div>
+        <div>OP-ID: BW-GRF-047</div>
+        <div>STATUS: CONTAINMENT ACTIVE</div>
+      </div>
+
+      <div class="hud-bottom-right">
+        <div>TGT: ZEUS // PRIORITY-1</div>
+        <div>RNG <span id="hud-rng">4.2</span> NM</div>
+        <div>GDR 1203 FT</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- АУДИО-ЭЛЕМЕНТЫ (твои файлы рации и стрельбы) -->
+  <audio id="audio-radio" src="assets/radio.mp3" loop preload="auto"></audio>
+  <audio id="audio-gunfire" src="assets/gunfire.mp3" loop preload="auto"></audio>
+
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ УПРАВЛЕНИЯ ТЕРМИНАЛОМ -->
+  <header class="top-bar">
+    <div class="top-bar-brand">
+      <span class="status-dot"></span>
+      <span class="brand-code">GENTEK / BLACKWATCH ARCHIVE</span>
+      <span class="brand-sep">//</span>
+      <span class="brand-file">FILE #BW-36-VANCE</span>
+    </div>
+
+    <nav class="top-nav">
+      <button class="nav-btn active" data-target="sec-overview">01. СВОДКА</button>
+      <button class="nav-btn" data-target="sec-gear">02. СХЕМА И АРСЕНАЛ</button>
+      <button class="nav-btn" data-target="sec-bio">03. БИОГРАФИЯ</button>
+      <button class="nav-btn" data-target="sec-med">04. ПСИХОТИП И МЕДКАРТА</button>
+    </nav>
+
+    <div class="top-controls">
+      <button id="btn-audio-toggle" class="tactical-btn" title="Включить/выключить звук эфира и боя">
+        <span class="btn-icon">🔊</span> ЭФИР: <span id="audio-state">ВЫКЛ</span>
+      </button>
+      <button id="btn-gunfire-toggle" class="tactical-btn active-sub" title="Канал огневого контакта">
+        БОЙ: ВКЛ
+      </button>
+      <button id="btn-flir-toggle" class="tactical-btn" title="Переключить полярность FLIR">
+        FLIR: WHOT
+      </button>
+    </div>
+  </header>
+
+  <!-- ОСНОВНОЙ КОНТЕЙНЕР ДОСЬЕ -->
+  <main class="dossier-wrapper">
+
+    <!-- ШАПКА КАРТОЧКИ БОЙЦА -->
+    <section class="hero-card panel" id="sec-overview">
+      <div class="hero-portrait-box">
+        <div class="portrait-frame">
+          <img src="assets/operative-photo.png" alt="Маркус «Хаунд» Вэнс" class="operative-render" />
+          <div class="portrait-scan"></div>
+          <div class="portrait-tag">CLEARANCE: LEVEL-4 // GRIFFIN</div>
+        </div>
+      </div>
+
+      <div class="hero-info">
+        <div class="classification-row">
+          <span class="stamp-restricted">СОВЕРШЕННО СЕКРЕТНО // ЧЁРНЫЙ ДОЗОР</span>
+          <span class="unit-tag">ОПЕРАТИВНАЯ ГРУППА «ГРИФОН»</span>
+        </div>
+
+        <h1 class="operative-name">МАРКУС <span class="callsign">«ХАУНД»</span> ВЭНС</h1>
+        <p class="operative-role">Линейный боец огневого звена // Бывший оперативник 75-го полка рейнджеров и 1-го SFOD-D («Дельта»)</p>
+
+        <div class="quick-grid">
+          <div class="q-item">
+            <span class="q-label">ВОЗРАСТ / РОСТ</span>
+            <span class="q-val">36 ЛЕТ // ~185 СМ</span>
+          </div>
+          <div class="q-item">
+            <span class="q-label">СТАЖ В СПН</span>
+            <span class="q-val">12+ ЛЕТ (ИРАК, АФГАНИСТАН)</span>
+          </div>
+          <div class="q-item">
+            <span class="q-label">КОМАНДОВАНИЕ</span>
+            <span class="q-val">ГЕН. П. РЭНДЕЛЛ / КАП. Р. КРОСС</span>
+          </div>
+          <div class="q-item">
+            <span class="q-label">ТЕКУЩАЯ ДИРЕКТИВА</span>
+            <span class="q-val accent-amber">ПЕРЕХВАТ «ЦЕЛИ ЗЕВС»</span>
+          </div>
+          <div class="q-item">
+            <span class="q-label">СТАТУС ЗОНЫ</span>
+            <span class="q-val accent-red">МАНХЭТТЕН // 68% ЗАРАЖЕНИЯ</span>
+          </div>
+          <div class="q-item">
+            <span class="q-label">БИОСТАТУС (ДЕНЬ 10)</span>
+            <span class="q-val accent-green">ЧИСТ // КОНТРОЛЬ СИЗОД</span>
+          </div>
+        </div>
+
+        <div class="curator-note">
+          <strong>ОТМЕТКА КУРАТОРА:</strong> Зачислен в резерв ОГ «Грифон» без командных полномочий как надёжный линейный боец огневого звена. Допускается к задачам по обеспечению перехвата «цели Зевс». Внимание: зафиксированы трения с жёсткими установками зачистки — субъект склонен к эвакуации гражданских из опасных секторов.
+        </div>
+      </div>
+    </section>
+
+    <!-- БЛОК 2: ИНТЕРАКТИВНАЯ СХЕМА ЭКИПИРОВКИ (КАК В РЕФЕРЕНСЕ) -->
+    <section class="gear-section panel" id="sec-gear">
+      <div class="section-header">
+        <h2>ИНТЕРАКТИВНАЯ СХЕМА СНАРЯЖЕНИЯ // ОГ «ГРИФОН»</h2>
+        <span class="section-meta">УЗЛЫ: 06/06 // ВЫБЕРИТЕ УЗЕЛ ДЛЯ ДИАГНОСТИКИ</span>
+      </div>
+
+      <div class="schematic-layout">
+        <!-- Левая колонка: Чертёж оперативника с кликабельными узлами -->
+        <div class="blueprint-stage">
+          <div class="blueprint-telemetry top-left">
+            <div>ARMOR: DARPA-SPEC PLATE</div>
+            <div>SEAL: 98.4% // NBC-READY</div>
+          </div>
+          <div class="blueprint-telemetry top-right">
+            <div>OPTIC: GPNVG-18 QUAD</div>
+            <div>THERMAL / IR ACTIVE</div>
+          </div>
+
+          <div class="blueprint-figure">
+            <img src="assets/operative-blueprint.png" alt="Схема экипировки Маркуса Вэнса" class="blueprint-img" />
+
+            <!-- Кликабельные точки 01 - 06 -->
+            <button class="hotspot active" style="top: 11%; left: 63%;" data-node="01">01</button>
+            <button class="hotspot" style="top: 23%; left: 37%;" data-node="02">02</button>
+            <button class="hotspot" style="top: 31%; left: 66%;" data-node="03">03</button>
+            <button class="hotspot" style="top: 43%; left: 33%;" data-node="04">04</button>
+            <button class="hotspot" style="top: 56%; left: 67%;" data-node="05">05</button>
+            <button class="hotspot" style="top: 72%; left: 36%;" data-node="06">06</button>
+          </div>
+
+          <div class="blueprint-telemetry bottom-left">
+            <div>FILTER: M50 CBRN CANISTER</div>
+            <div>PRESSURE: NOMINAL</div>
+          </div>
+          <div class="blueprint-telemetry bottom-right">
+            <div>COMMS: PRC-152 ENCRYPTED</div>
+            <div>FREQ: BW-TAC-04</div>
+          </div>
+        </div>
+
+        <!-- Правая колонка: Описание выбранного узла + Блок оружия -->
+        <div class="gear-details-col">
+          <div class="node-inspector" id="node-inspector">
+            <div class="node-header">
+              <span class="node-code" id="node-code">УЗЕЛ 01</span>
+              <span class="node-status" id="node-status">НОРМА // АКТИВЕН</span>
+            </div>
+            <h3 class="node-title" id="node-title">Шлем FAST Ballistic + ПНВ GPNVG-18</h3>
+            <p class="node-desc" id="node-desc">
+              Баллистический шлем с четырёхглазым панорамным прибором ночного видения (обзор 97°), боковым тактическим фонарём и активными наушниками с шумоподавлением для работы в плотной городской застройке Манхэттена.
+            </p>
+            <div class="node-specs" id="node-specs">
+              <span>КЛАСС ЗАЩИТЫ: IIIA</span>
+              <span>РЕЖИМ: IR / ПОДСВЕТКА</span>
+            </div>
+          </div>
+
+          <!-- Переключатель узлов списком -->
+          <div class="node-selector-list">
+            <button class="node-tab active" data-node="01"><span>01</span> Шлем и панорамный ПНВ</button>
+            <button class="node-tab" data-node="02"><span>02</span> Противогаз СИЗОД (фильтр «Чёрный Свет»)</button>
+            <button class="node-tab" data-node="03"><span>03</span> Тактическая радиостанция PRC-152</button>
+            <button class="node-tab" data-node="04"><span>04</span> Плитник USA DARPA + БК 5.56 / 40мм</button>
+            <button class="node-tab" data-node="05"><span>05</span> Разгрузочный пояс и набедренная кобура</button>
+            <button class="node-tab" data-node="06"><span>06</span> Мембранный костюм биозащиты и защита суставов</button>
+          </div>
+
+          <!-- БЛОК ОСНОВНОГО ВООРУЖЕНИЯ -->
+          <div class="weapon-card">
+            <div class="weapon-header">
+              <h3>ОСНОВНОЙ КОМПЛЕКС: M4A1 SOPMOD + M203</h3>
+              <span class="weapon-cal">5.56×45 мм NATO // 40×46 мм</span>
+            </div>
+            <div class="weapon-stage">
+              <img src="assets/m4-m203.png" alt="Карабин M4A1 с подствольным гранатомётом M203" class="weapon-img" />
+              <button class="w-spot active" style="top: 22%; left: 46%;" data-wpart="optic" title="Коллиматорный прицел">+</button>
+              <button class="w-spot" style="top: 32%; left: 68%;" data-wpart="ris" title="Цевьё RIS и прицельная планка M203">+</button>
+              <button class="w-spot" style="top: 56%; left: 73%;" data-wpart="m203" title="Подствольный гранатомёт M203">+</button>
+              <button class="w-spot" style="top: 64%; left: 48%;" data-wpart="mag" title="Боепитание STANAG 30">+</button>
+            </div>
+            <div class="weapon-info-box" id="weapon-info-box">
+              <strong>AIMPOINT COMPM4 (M68 CCO):</strong> Коллиматорный прицел закрытого типа для мгновенного наведения в условиях задымления и ближнего городского боя.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- БЛОК 3: БИОГРАФИЯ И БОЕВОЙ ПУТЬ -->
+    <section class="bio-section panel" id="sec-bio">
+      <div class="section-header">
+        <h2>СЛУЖЕБНОЕ ДОСЬЕ И ХРОНИКА СОБЫТИЙ</h2>
+        <span class="section-meta">ИСТОЧНИК: АРХИВ ПЕНТАГОНА / ЧЁРНЫЙ ДОЗОР</span>
+      </div>
+
+      <div class="timeline">
+        <article class="timeline-item">
+          <div class="t-date">КОНЕЦ 1970-Х — 1980-Е</div>
+          <div class="t-content">
+            <h3>Детство и выбор пути</h3>
+            <p>Маркус Вэнс вырос в рабочей семье в небольшом промышленно-портовом городке США, вдали от столичного шума. Дома держались на честном труде, взаимной выручке и простом правиле: <em>«сказал — сделай»</em>. С ранних лет он не стремился быть заводилой и не искал власти над другими, но всегда держался рядом с теми, кому приходилось туже, много возился с техникой и проводил время на улице, привыкая рано рассчитывать на себя.</p>
+            <p>После школы армия привлекла его понятным порядком, работой плечом к плечу с товарищами и конкретными задачами — без офисной суеты и борьбы за командные кресла.</p>
+          </div>
+        </article>
+
+        <article class="timeline-item">
+          <div class="t-date">12+ ЛЕТ СЛУЖБЫ В СПН</div>
+          <div class="t-content">
+            <h3>75-й полк рейнджеров и 1-й SFOD-D («Дельта»)</h3>
+            <p>Пройдя отбор в 75-й полк рейнджеров, а затем в 1-й оперативный отряд спецназа («Дельту»), Маркус отработал свыше двенадцати лет в боевых командировках, включая кампании в Ираке и Афганистане. Специализация: плотная городская застройка, разведка, штурм зданий и удержание секторов.</p>
+            <ul class="combat-logs">
+              <li>
+                <strong>[ЛОГ: 75-Й ПОЛК РЕЙНДЖЕРОВ]</strong> — Во время ночного рейда и блокирования кварталов у узлового объекта под плотным стрелковым и гранатомётным огнём удерживал правый сектор входа в проулок, подавлял огневые точки из штурмовой винтовки с подствольным гранатомётом и дымовыми боеприпасами, а после ранения напарника прикрыл его отход и держал позицию до подхода резерва.
+              </li>
+              <li>
+                <strong>[ЛОГ: 1-Й SFOD-D «ДЕЛЬТА»]</strong> — При скрытом выдвижении и зачистке двухэтажного строения в плотной городской застройке группа столкнулась с засадой и детонацией СВУ на подходе. Получив контузию и мелкие осколочные попадания, Вэнс не поддался дезориентации, выровнял огонь звена по окнам второго этажа, выстрелами из подствольного гранатомёта отсёк подкрепление со стороны двора и обеспечил выход группы в точку эвакуации.
+              </li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline-item">
+          <div class="t-date">2008 ГОД // ДЕНЬ 1–9</div>
+          <div class="t-content">
+            <h3>Утечка «Чёрного Света» и карантинный Манхэттен</h3>
+            <p>После утечки вируса «Чёрный Свет», созданного в закрытых лабораториях корпорации <strong>GENTEK</strong>, Манхэттен стремительно превратился в эпицентр биологической катастрофы. Власти перекрыли мосты и транспортные пути, замкнув остров в жёсткую карантинную зону. Маркус оказался втянут в события на раннем этапе реагирования и на практике убедился, что стандартная армейская тактика против мутировавших носителей даёт сбой.</p>
+          </div>
+        </article>
+
+        <article class="timeline-item highlight-item">
+          <div class="t-date">ДЕНЬ 10 // ЗАРАЖЕНИЕ 68%</div>
+          <div class="t-content">
+            <h3>Вербовка в «Чёрный Дозор» и Оперативная группа «Грифон»</h3>
+            <p>Засекреченное подразделение <strong>«Чёрный Дозор»</strong> (под командованием генерала Питера Рэнделла и капитана Роберта Кросса) начало отбор опытных бойцов СпН. Офицер-куратор, изучив отчёты Вэнса о выживании в хаосе первых дней, зачислил его в резерв под жёсткий режим секретности вокруг разработок GENTEK — без командных полномочий, как надёжного линейного бойца.</p>
+            <p>На 10-й день, когда инфицированными оказались <strong>68% населения Манхэттена</strong>, Вэнс вошёл в ОГ «Грифон» для участия в операциях по перехвату <strong>«цели Зевс»</strong>. При этом он не питает вражды к мирным жителям и при любой возможности помогает выводить гражданских из опасных зон.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- БЛОК 4: ПСИХОТИП, ХАРАКТЕР И МЕДКАРТА -->
+    <section class="med-section panel" id="sec-med">
+      <div class="section-header">
+        <h2>ПСИХОЛОГИЧЕСКИЙ ПРОФИЛЬ И МЕДИЦИНСКАЯ КАРТА</h2>
+        <span class="section-meta">МЕДСЛУЖБА ЧЁРНОГО ДОЗОРА // ПРОВЕРКА ДЕНЬ 10</span>
+      </div>
+
+      <div class="med-grid">
+        <div class="psych-card">
+          <h3>Характер и поведенческий профиль</h3>
+          <p>Маркус — не командир и не рвётся отдавать приказы. После тяжёлых потерь в первые дни вспышки он предпочитает работать чётко по задаче в составе группы, держа прикрытие, проверяя фланги и выполняя приказы старших по званию без лишних слов.</p>
+          <p>Сдержан, немногословен и прагматичен. Видя, как Манхэттен тонет в панике, старается не переходить черту жестокости по отношению к обычным людям. Из-за трений с жёсткими установками некоторых операций и тяжёлого опыта держится особняком, но для сослуживцев остаётся надёжным плечом в бою.</p>
+          <div class="weakness-box">
+            <strong>ВЫЯВЛЕННЫЕ ФАКТОРЫ РИСКА (СЛАБОСТИ):</strong>
+            <ul>
+              <li>Хронический недосып на фоне непрерывного дежурства.</li>
+              <li>Повышенная тревожность в замкнутых пространствах и на открытых перекрёстках.</li>
+              <li>Накопленное переутомление от затяжных рейдов в карантинной зоне.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="med-table-card">
+          <h3>Заключение военно-врачебной комиссии</h3>
+          <table class="med-table">
+            <tbody>
+              <tr>
+                <th>Обследуемый</th>
+                <td>Вэнс, Маркус (36 лет)</td>
+              </tr>
+              <tr>
+                <th>Внешние данные</th>
+                <td>Крепкий, подтянутый (~185 см), короткая стрижка, усталый сосредоточенный взгляд. Вне выездов — неприметная тёмная одежда.</td>
+              </tr>
+              <tr>
+                <th>Группа крови / Резус</th>
+                <td>O(I) Rh+ (без отягощённой аллергии)</td>
+              </tr>
+              <tr>
+                <th>Физическая форма</th>
+                <td>Высокая выносливость, выраженное переутомление</td>
+              </tr>
+              <tr>
+                <th>Старые травмы</th>
+                <td>Мелкие осколочные рубцы, следы лёгкой баротравмы/контузии (служба в СпН), зажившие переломы и ушибы без потери подвижности</td>
+              </tr>
+              <tr>
+                <th>Сон и нервная система</th>
+                <td>Стойкий дефицит сна, повышенная настороженность в городских боях. К резкой агрессии к мирным жителям не склонен; сохраняет самоконтроль.</td>
+              </tr>
+              <tr>
+                <th>Биостатус (День 10)</th>
+                <td class="status-ok">Признаков заражения вирусом «Чёрный Свет» не выявлено; обязательный контроль герметичности СИЗОД.</td>
+              </tr>
+              <tr>
+                <th>Допуск ОГ «Грифон»</th>
+                <td>Годен к действиям в составе линейного огневого звена при соблюдении режима биозащиты, контроля нагрузок и регулярной проверки фильтров/маски в зоне заражения (68%).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer-bar">
+    <span>BLACKWATCH TACTICAL NETWORK // MANHATTAN QUARANTINE ZONE</span>
+    <span>DO NOT DISTRIBUTE // GENTEK BIO-CONTAINMENT PROTOCOL</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
