@@ -161,4 +161,148 @@ document.addEventListener('DOMContentLoaded', () => {
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+// 7. ЖИВАЯ АНИМАЦИЯ ПОЖАРОВ, ДЫМА И ОГНЕВЫХ КОНТАКТОВ НА ФОНЕ МАНХЭТТЕНА
+  const fxCanvas = document.getElementById('ac130-fx-canvas');
+  if (fxCanvas) {
+    const ctx = fxCanvas.getContext('2d');
+    let width = (fxCanvas.width = window.innerWidth);
+    let height = (fxCanvas.height = window.innerHeight);
+
+    window.addEventListener('resize', () => {
+      width = fxCanvas.width = window.innerWidth;
+      height = fxCanvas.height = window.innerHeight;
+    });
+
+    const fireZones = [
+      { x: 0.34, y: 0.38, size: 26 },
+      { x: 0.51, y: 0.21, size: 32 },
+      { x: 0.65, y: 0.32, size: 22 },
+      { x: 0.59, y: 0.67, size: 34 },
+      { x: 0.71, y: 0.81, size: 28 },
+      { x: 0.27, y: 0.62, size: 20 }
+    ];
+
+    const smokeParticles = [];
+    const tracers = [];
+
+    function spawnSmoke(zone) {
+      smokeParticles.push({
+        x: zone.x * width + (Math.random() - 0.5) * 18,
+        y: zone.y * height + (Math.random() - 0.5) * 12,
+        vx: 0.25 + Math.random() * 0.45,
+        vy: -0.45 - Math.random() * 0.65,
+        radius: 6 + Math.random() * 10,
+        alpha: 0.22 + Math.random() * 0.18,
+        life: 0,
+        maxLife: 140 + Math.random() * 100
+      });
+    }
+
+    function spawnTracer() {
+      const targetZone = fireZones[Math.floor(Math.random() * fireZones.length)];
+      const tx = targetZone.x * width + (Math.random() - 0.5) * 90;
+      const ty = targetZone.y * height + (Math.random() - 0.5) * 90;
+      tracers.push({
+        sx: tx - 140 - Math.random() * 120,
+        sy: ty - 180 - Math.random() * 120,
+        tx,
+        ty,
+        progress: 0,
+        speed: 0.08 + Math.random() * 0.05,
+        flash: 0
+      });
+    }
+
+    let frame = 0;
+    function renderAc130Fx() {
+      frame++;
+      ctx.clearRect(0, 0, width, height);
+
+      fireZones.forEach((zone, idx) => {
+        const fx = zone.x * width;
+        const fy = zone.y * height;
+        const flicker = Math.sin(frame * 0.14 + idx * 1.7) * 5 + Math.cos(frame * 0.27 + idx) * 3;
+        const r = Math.max(10, zone.size + flicker);
+
+        const grad = ctx.createRadialGradient(fx, fy, 1, fx, fy, r * 2.2);
+        grad.addColorStop(0, 'rgba(255, 250, 235, 0.85)');
+        grad.addColorStop(0.3, 'rgba(255, 175, 75, 0.42)');
+        grad.addColorStop(0.7, 'rgba(220, 70, 30, 0.14)');
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(fx, fy, r * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (frame % 4 === 0 && smokeParticles.length < 180) {
+          spawnSmoke(zone);
+        }
+      });
+
+      for (let i = smokeParticles.length - 1; i >= 0; i--) {
+        const p = smokeParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.radius += 0.14;
+        p.life++;
+
+        const fade = 1 - p.life / p.maxLife;
+        if (fade <= 0) {
+          smokeParticles.splice(i, 1);
+          continue;
+        }
+
+        const sGrad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.radius);
+        sGrad.addColorStop(0, `rgba(225, 230, 235, ${p.alpha * fade})`);
+        sGrad.addColorStop(1, 'rgba(225, 230, 235, 0)');
+
+        ctx.fillStyle = sGrad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (Math.random() < 0.025 && tracers.length < 4) {
+        spawnTracer();
+      }
+
+      for (let i = tracers.length - 1; i >= 0; i--) {
+        const t = tracers[i];
+        if (t.progress < 1) {
+          t.progress += t.speed;
+          const cx = t.sx + (t.tx - t.sx) * t.progress;
+          const cy = t.sy + (t.ty - t.sy) * t.progress;
+          const px = t.sx + (t.tx - t.sx) * Math.max(0, t.progress - 0.25);
+          const py = t.sy + (t.ty - t.sy) * Math.max(0, t.progress - 0.25);
+
+          ctx.strokeStyle = 'rgba(255, 245, 200, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(cx, cy);
+          ctx.stroke();
+        } else {
+          t.flash += 0.08;
+          const fAlpha = Math.max(0, 1 - t.flash);
+          if (fAlpha <= 0) {
+            tracers.splice(i, 1);
+            continue;
+          }
+          const fGrad = ctx.createRadialGradient(t.tx, t.ty, 1, t.tx, t.ty, 36 * t.flash + 8);
+          fGrad.addColorStop(0, `rgba(255, 255, 255, ${fAlpha})`);
+          fGrad.addColorStop(0.5, `rgba(255, 190, 90, ${fAlpha * 0.5})`);
+          fGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.arc(t.tx, t.ty, 36 * t.flash + 8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      requestAnimationFrame(renderAc130Fx);
+    }
+
+    renderAc130Fx();
+  }
 });
