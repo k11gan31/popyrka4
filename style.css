@@ -1,0 +1,870 @@
+:root {
+  --bg-dark: #07090b;
+  --panel-bg: rgba(11, 14, 18, 0.84);
+  --panel-border: rgba(255, 255, 255, 0.14);
+  --panel-border-bright: rgba(255, 255, 255, 0.35);
+  --text-main: #e6eaef;
+  --text-dim: #8b96a3;
+  --accent-red: #d93829;
+  --accent-amber: #e09f3e;
+  --accent-cyan: #5bc0eb;
+  --accent-green: #4ade80;
+  --font-display: 'Rajdhani', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* =========================================
+   ФОНОВЫЙ ПРИЦЕЛ AC-130 (FLIR)
+   ========================================= */
+.ac130-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background: #040507;
+}
+
+.ac130-camera-pan {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  animation: ac130Orbit 48s ease-in-out infinite alternate;
+}
+
+.ac130-feed {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.25) brightness(0.55);
+  transition: filter 0.4s ease;
+}
+
+/* Инверсия тепловизора BHOT (Black Hot) */
+body.theme-bhot .ac130-feed {
+  filter: invert(0.92) contrast(1.3) brightness(0.42);
+}
+
+@keyframes ac130Orbit {
+  0% {
+    transform: scale(1.04) translate(0%, 0%) rotate(0deg);
+  }
+  33% {
+    transform: scale(1.1) translate(-3%, -2%) rotate(-0.8deg);
+  }
+  66% {
+    transform: scale(1.07) translate(2.5%, -3%) rotate(0.7deg);
+  }
+  100% {
+    transform: scale(1.12) translate(-1.5%, 2%) rotate(-0.4deg);
+  }
+}
+
+.ac130-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(7, 9, 11, 0.35) 0%, rgba(4, 5, 7, 0.92) 95%);
+}
+
+.ac130-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* HUD-разметка AC-130 на фоне */
+.ac130-hud {
+  position: absolute;
+  inset: 58px 20px 24px 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(230, 234, 239, 0.45);
+  letter-spacing: 0.08em;
+}
+
+.hud-top-left { position: absolute; top: 0; left: 0; }
+.hud-top-right { position: absolute; top: 0; right: 0; text-align: right; }
+.hud-bottom-left { position: absolute; bottom: 0; left: 0; }
+.hud-bottom-right { position: absolute; bottom: 0; right: 0; text-align: right; }
+
+.hud-top-center {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.hud-badge {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 2px 8px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.hud-alert {
+  color: var(--accent-red);
+  border: 1px solid rgba(217, 56, 41, 0.5);
+  padding: 2px 8px;
+  background: rgba(217, 56, 41, 0.12);
+  animation: pulseAlert 2.4s infinite;
+}
+
+@keyframes pulseAlert {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.hud-reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220px;
+  height: 220px;
+  transform: translate(-50%, -50%);
+  opacity: 0.25;
+}
+
+.hud-reticle .bracket {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: #fff;
+  border-style: solid;
+}
+.bracket.tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.bracket.tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.bracket.bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.bracket.br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+.crosshair-h {
+  position: absolute;
+  top: 50%;
+  left: -30px;
+  right: -30px;
+  height: 1px;
+  background: linear-gradient(90deg, #fff 35%, transparent 35%, transparent 65%, #fff 65%);
+}
+.crosshair-v {
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  bottom: -30px;
+  width: 1px;
+  background: linear-gradient(180deg, #fff 35%, transparent 35%, transparent 65%, #fff 65%);
+}
+
+/* =========================================
+   ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ И ЗВУКА
+   ========================================= */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 24px;
+  background: rgba(7, 9, 11, 0.94);
+  border-bottom: 1px solid var(--panel-border-bright);
+  backdrop-filter: blur(8px);
+}
+
+.top-bar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--accent-red);
+  box-shadow: 0 0 8px var(--accent-red);
+}
+
+.brand-sep, .brand-file {
+  color: var(--text-dim);
+}
+
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nav-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-btn:hover, .nav-btn.active {
+  color: #fff;
+  border-color: var(--panel-border-bright);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.top-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.tactical-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--panel-border-bright);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tactical-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.tactical-btn.playing {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+  box-shadow: 0 0 10px rgba(74, 222, 128, 0.2);
+}
+
+.tactical-btn.active-sub {
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+}
+
+/* =========================================
+   ОСНОВНОЙ КОНТЕНТ И ПАНЕЛИ
+   ========================================= */
+.dossier-wrapper {
+  max-width: 1240px;
+  margin: 28px auto;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(10px);
+  padding: 24px;
+  position: relative;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 14px;
+  height: 14px;
+  border-top: 2px solid #fff;
+  border-left: 2px solid #fff;
+}
+
+.panel::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 14px;
+  height: 14px;
+  border-bottom: 2px solid #fff;
+  border-right: 2px solid #fff;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.section-header h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.section-meta {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* =========================================
+   HERO-КАРТОЧКА ОПЕРАТИВНИКА
+   ========================================= */
+.hero-card {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.portrait-frame {
+  position: relative;
+  border: 1px solid var(--panel-border-bright);
+  background: radial-gradient(circle at center, #1b222b 0%, #090b0e 100%);
+  padding: 12px 12px 0 12px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+.operative-render {
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  filter: contrast(1.08);
+  z-index: 2;
+}
+
+.portrait-scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(91, 192, 235, 0.14) 50%, transparent 100%);
+  height: 30%;
+  animation: scanDown 4s linear infinite;
+  z-index: 3;
+  pointer-events: none;
+}
+
+@keyframes scanDown {
+  0% { top: -30%; }
+  100% { top: 110%; }
+}
+
+.portrait-tag {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  background: rgba(7, 9, 11, 0.88);
+  border: 1px solid var(--panel-border);
+  text-align: center;
+  font-size: 10px;
+  padding: 3px 0;
+  z-index: 4;
+  letter-spacing: 0.08em;
+}
+
+.classification-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.stamp-restricted {
+  background: rgba(217, 56, 41, 0.16);
+  border: 1px solid var(--accent-red);
+  color: #ff6b5b;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+}
+
+.unit-tag {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--panel-border-bright);
+  font-size: 11px;
+  padding: 2px 8px;
+}
+
+.operative-name {
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.operative-name .callsign {
+  color: var(--accent-cyan);
+}
+
+.operative-role {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.q-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--panel-border);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.q-label {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.q-val {
+  font-weight: 700;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.accent-amber { color: var(--accent-amber); }
+.accent-red { color: #ff6b5b; }
+.accent-green { color: var(--accent-green); }
+
+.curator-note {
+  border-left: 3px solid var(--accent-amber);
+  background: rgba(224, 159, 62, 0.08);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #e9dec9;
+}
+
+/* =========================================
+   ИНТЕРАКТИВНАЯ СХЕМА ЭКИПИРОВКИ И ВООРУЖЕНИЕ
+   ========================================= */
+.schematic-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.blueprint-stage {
+  position: relative;
+  background: #080a0c;
+  border: 1px solid var(--panel-border-bright);
+  padding: 18px;
+  min-height: 540px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.blueprint-telemetry {
+  position: absolute;
+  font-size: 10px;
+  color: var(--text-dim);
+  line-height: 1.4;
+  z-index: 3;
+}
+.blueprint-telemetry.top-left { top: 12px; left: 14px; }
+.blueprint-telemetry.top-right { top: 12px; right: 14px; text-align: right; }
+.blueprint-telemetry.bottom-left { bottom: 12px; left: 14px; }
+.blueprint-telemetry.bottom-right { bottom: 12px; right: 14px; text-align: right; }
+
+.blueprint-figure {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+}
+
+.blueprint-img {
+  width: 100%;
+  display: block;
+  mix-blend-mode: lighten;
+}
+
+/* Кликабельные узлы 01-06 как на референсе */
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: rgba(8, 10, 12, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 5;
+}
+
+.hotspot:hover,
+.hotspot.active {
+  background: var(--accent-cyan);
+  border-color: #fff;
+  color: #04080c;
+  box-shadow: 0 0 14px rgba(91, 192, 235, 0.75);
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.gear-details-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.node-inspector {
+  background: rgba(91, 192, 235, 0.06);
+  border: 1px solid var(--accent-cyan);
+  padding: 16px;
+}
+
+.node-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.node-code {
+  color: var(--accent-cyan);
+  font-weight: 700;
+}
+
+.node-status {
+  color: var(--accent-green);
+}
+
+.node-title {
+  font-family: var(--font-display);
+  font-size: 21px;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.node-desc {
+  font-size: 12.5px;
+  color: #d2dae2;
+  margin-bottom: 12px;
+}
+
+.node-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--accent-cyan);
+  border-top: 1px dashed rgba(91, 192, 235, 0.3);
+  padding-top: 8px;
+}
+
+.node-selector-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.node-tab {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--panel-border);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: left;
+  padding: 7px 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.node-tab span {
+  color: #fff;
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.node-tab:hover,
+.node-tab.active {
+  background: rgba(91, 192, 235, 0.14);
+  border-color: var(--accent-cyan);
+  color: #fff;
+}
+
+/* Карточка оружия M4A1 + M203 */
+.weapon-card {
+  background: #080a0c;
+  border: 1px solid var(--panel-border-bright);
+  padding: 14px;
+}
+
+.weapon-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.weapon-header h3 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 0.05em;
+}
+
+.weapon-cal {
+  font-size: 11px;
+  color: var(--accent-amber);
+}
+
+.weapon-stage {
+  position: relative;
+  background: #000;
+  border: 1px solid var(--panel-border);
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.weapon-img {
+  width: 100%;
+  display: block;
+  mix-blend-mode: lighten;
+}
+
+.w-spot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(224, 159, 62, 0.25);
+  border: 1px solid var(--accent-amber);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.w-spot:hover,
+.w-spot.active {
+  background: var(--accent-amber);
+  color: #000;
+  box-shadow: 0 0 12px var(--accent-amber);
+}
+
+.weapon-info-box {
+  font-size: 12px;
+  color: #d6dde5;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 8px 10px;
+  border-left: 2px solid var(--accent-amber);
+}
+
+/* =========================================
+   БИОГРАФИЯ И ТАЙМЛАЙН
+   ========================================= */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border-left: 2px solid var(--panel-border-bright);
+  padding-left: 20px;
+  margin-left: 6px;
+}
+
+.timeline-item {
+  position: relative;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--panel-border);
+  padding: 16px;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -27px;
+  top: 20px;
+  width: 10px;
+  height: 10px;
+  background: var(--bg-dark);
+  border: 2px solid var(--accent-cyan);
+}
+
+.timeline-item.highlight-item {
+  border-color: rgba(217, 56, 41, 0.5);
+  background: rgba(217, 56, 41, 0.05);
+}
+
+.timeline-item.highlight-item::before {
+  border-color: var(--accent-red);
+  background: var(--accent-red);
+}
+
+.t-date {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  margin-bottom: 4px;
+}
+
+.highlight-item .t-date {
+  color: #ff6b5b;
+}
+
+.t-content h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.t-content p {
+  margin-bottom: 8px;
+  color: #d5dde5;
+}
+
+.combat-logs {
+  list-style: none;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.combat-logs li {
+  background: rgba(0, 0, 0, 0.45);
+  border-left: 2px solid var(--accent-cyan);
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+/* =========================================
+   ПСИХОТИП И МЕДКАРТА
+   ========================================= */
+.med-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 20px;
+}
+
+.psych-card, .med-table-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--panel-border);
+  padding: 16px;
+}
+
+.psych-card h3, .med-table-card h3 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.psych-card p {
+  margin-bottom: 10px;
+  color: #d5dde5;
+}
+
+.weakness-box {
+  margin-top: 14px;
+  background: rgba(217, 56, 41, 0.08);
+  border: 1px solid rgba(217, 56, 41, 0.35);
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.weakness-box ul {
+  margin-top: 6px;
+  padding-left: 18px;
+}
+
+.med-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.med-table th, .med-table td {
+  border: 1px solid var(--panel-border);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.med-table th {
+  width: 34%;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.status-ok {
+  color: var(--accent-green);
+}
+
+.footer-bar {
+  max-width: 1240px;
+  margin: 0 auto 30px auto;
+  padding: 12px 20px;
+  border-top: 1px solid var(--panel-border);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+@media (max-width: 960px) {
+  .hero-card,
+  .schematic-layout,
+  .med-grid {
+    grid-template-columns: 1fr;
+  }
+  .quick-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .node-selector-list {
+    grid-template-columns: 1fr;
+  }
+}
