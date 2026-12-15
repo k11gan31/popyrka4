@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. БАЗА ДАННЫХ УЗЛОВ ЭКИПИРОВКИ (01–06)
   const gearNodes = {
     '01': {
       code: 'УЗЕЛ 01',
@@ -45,15 +44,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // 2. БАЗА ДАННЫХ МОДУЛЕЙ ОРУЖИЯ (M4A1 + M203)
-  const weaponParts = {
-    optic: '<strong>AIMPOINT COMPM4 (M68 CCO):</strong> Коллиматорный прицел закрытого типа для мгновенного наведения в условиях задымления и ближнего городского боя.',
-    ris: '<strong>ЦЕВЬЁ KAC RIS + КВАДРАНТНЫЙ ПРИЦЕЛ:</strong> Рельсовый интерфейс с откидной прицельной планкой для точной баллистической наводки подствольного гранатомёта.',
-    m203: '<strong>ПОДСТВОЛЬНЫЙ ГРАНАТОМЁТ M203 (40 ММ):</strong> Используется Вэнсом для подавления огневых точек на верхних этажах, отсечения подкреплений и постановки дымовых завес при прикрытии звена.',
-    mag: '<strong>БОЕПИТАНИЕ 5.56×45 ММ (STANAG 30):</strong> Бронебойные патроны M855A1 для работы по защищённым целям и мутировавшим носителям в карантинной зоне.'
+  // Здесь можно легко заменить название, калибр и описания любого модуля вооружения
+  const weaponConfig = {
+    title: 'ОСНОВНОЙ КОМПЛЕКС: M4A1 SOPMOD + M203',
+    caliber: '5.56×45 мм NATO // 40×46 мм',
+    parts: {
+      optic: '<strong>AIMPOINT COMPM4 (M68 CCO):</strong> Коллиматорный прицел закрытого типа для мгновенного наведения в условиях задымления и ближнего городского боя.',
+      ris: '<strong>ЦЕВЬЁ KAC RIS + КВАДРАНТНЫЙ ПРИЦЕЛ:</strong> Рельсовый интерфейс с откидной прицельной планкой для точной баллистической наводки подствольного гранатомёта.',
+      m203: '<strong>ПОДСТВОЛЬНЫЙ ГРАНАТОМЁТ M203 (40 ММ):</strong> Используется Вэнсом для подавления огневых точек на верхних этажах, отсечения подкреплений и постановки дымовых завес при прикрытии звена.',
+      mag: '<strong>БОЕПИТАНИЕ 5.56×45 ММ (STANAG 30):</strong> Бронебойные патроны M855A1 для работы по защищённым целям и мутировавшим носителям в карантинной зоне.'
+    }
   };
 
-  // Переключение узлов экипировки
+  document.getElementById('weapon-title').textContent = weaponConfig.title;
+  document.getElementById('weapon-cal').textContent = weaponConfig.caliber;
+
   const hotspots = document.querySelectorAll('.hotspot');
   const nodeTabs = document.querySelectorAll('.node-tab');
 
@@ -68,15 +73,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('node-status').textContent = data.status;
     document.getElementById('node-title').textContent = data.title;
     document.getElementById('node-desc').textContent = data.desc;
-
-    const specsContainer = document.getElementById('node-specs');
-    specsContainer.innerHTML = data.specs.map(s => `<span>${s}</span>`).join('');
+    document.getElementById('node-specs').innerHTML = data.specs.map(s => `<span>${s}</span>`).join('');
   }
 
   hotspots.forEach(btn => btn.addEventListener('click', () => selectGearNode(btn.dataset.node)));
   nodeTabs.forEach(btn => btn.addEventListener('click', () => selectGearNode(btn.dataset.node)));
 
-  // Переключение точек на оружии
   const wSpots = document.querySelectorAll('.w-spot');
   const wInfoBox = document.getElementById('weapon-info-box');
 
@@ -84,11 +86,10 @@ document.addEventListener('DOMContentLoaded', () => {
     spot.addEventListener('click', () => {
       wSpots.forEach(s => s.classList.remove('active'));
       spot.classList.add('active');
-      wInfoBox.innerHTML = weaponParts[spot.dataset.wpart] || '';
+      wInfoBox.innerHTML = weaponConfig.parts[spot.dataset.wpart] || '';
     });
   });
 
-  // 3. УПРАВЛЕНИЕ ЗВУКОМ (РАЦИЯ + СТРЕЛЬБА)
   const audioRadio = document.getElementById('audio-radio');
   const audioGunfire = document.getElementById('audio-gunfire');
   const btnAudioToggle = document.getElementById('btn-audio-toggle');
@@ -99,14 +100,12 @@ document.addEventListener('DOMContentLoaded', () => {
   let isGunfireEnabled = true;
 
   audioRadio.volume = 0.55;
-  audioGunfire.volume = 0.25; // Стрельба фоном чуть тише, чтобы не перекрывать переговоры рации
+  audioGunfire.volume = 0.25;
 
-  function toggleMasterAudio() {
+  btnAudioToggle.addEventListener('click', () => {
     if (!isAudioPlaying) {
       audioRadio.play().catch(() => {});
-      if (isGunfireEnabled) {
-        audioGunfire.play().catch(() => {});
-      }
+      if (isGunfireEnabled) audioGunfire.play().catch(() => {});
       isAudioPlaying = true;
       btnAudioToggle.classList.add('playing');
       audioStateText.textContent = 'ВКЛ';
@@ -117,9 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btnAudioToggle.classList.remove('playing');
       audioStateText.textContent = 'ВЫКЛ';
     }
-  }
-
-  btnAudioToggle.addEventListener('click', toggleMasterAudio);
+  });
 
   btnGunfireToggle.addEventListener('click', () => {
     isGunfireEnabled = !isGunfireEnabled;
@@ -134,7 +131,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 4. ПЕРЕКЛЮЧЕНИЕ ПОЛЯРНОСТИ ТЕПЛОВИЗОРА AC-130 (WHOT / BHOT)
   const btnFlirToggle = document.getElementById('btn-flir-toggle');
   const hudPolarity = document.getElementById('hud-polarity');
 
@@ -145,7 +141,6 @@ document.addEventListener('DOMContentLoaded', () => {
     hudPolarity.textContent = mode;
   });
 
-  // 5. ЖИВАЯ ТЕЛЕМЕТРИЯ HUD AC-130
   const hudClock = document.getElementById('hud-clock');
   const hudAlt = document.getElementById('hud-alt');
   const hudRng = document.getElementById('hud-rng');
@@ -153,24 +148,17 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(() => {
     const now = new Date();
     hudClock.textContent = now.toTimeString().split(' ')[0];
-
-    const alt = 12520 + Math.floor(Math.random() * 45);
-    hudAlt.textContent = alt.toLocaleString('en-US');
-
-    const rng = (4.1 + Math.random() * 0.3).toFixed(1);
-    hudRng.textContent = rng;
+    hudAlt.textContent = (12520 + Math.floor(Math.random() * 45)).toLocaleString('en-US');
+    hudRng.textContent = (4.1 + Math.random() * 0.3).toFixed(1);
   }, 1000);
 
-  // 6. ПЛАВНАЯ НАВИГАЦИЯ ПО РАЗДЕЛАМ
   const navBtns = document.querySelectorAll('.nav-btn');
   navBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       navBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const target = document.getElementById(btn.dataset.target);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 });
